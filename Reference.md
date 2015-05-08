@@ -1,66 +1,69 @@
-The WhyCon code is actually implemented as a reusable C++ shared library, which can be included in any C++ project. The API documentation will be available soon.
+# Reference
 
-The WhyCon localization system is implemented in a single command-line executable. If you run it without parameters you will see the accepted parameters.
+WhyCon is composed of a shared library, which encapsulates the main functionality, and a ROS package which employs this library in order to process images and compute the pose of the targets.
 
-**Note**: some parameters may change across versions, although the main parameters will stay mostly as presented here. Please see the currently accepted parameters (by running the executable) for details.
+# ROS Nodes
 
-## Localization System Overview
+## node: whycon
 
-There are three main parameters that are required:
+This node provides the main functionality of tracking and localization of patterns. 
 
-1. working mode: tracking (`--track`) or axis setting (`--set-axis`)
-1. input source: camera (`--cam`), video file (`--video`) or image sequence (`--img`).
-1. calibration file input, either in MATLAB format (`--mat`) or own XML-based format (`--xml`) from `calibrator` executable
+### Parameters
+* **targets** : mandatory parameter, indicating how many targets are to be tracked in the 
+* **outer_diameter**: diameter (in meters) of outer portion (black) of circle
+* **inner_diameter**: diameter (in meters) of inner portion (white) of circle
+* **max_attempts**: maximum number of attempts to detect a given circle while processing a single frame
+* **max_refine**: maximum number of refinement steps to be performed after succesfully detecting a given circle (1 = no refine)
+* **axis**: filename (no extension) of the file containing the user-defined transform (see below). If not supplied, an identity transformation is used.
 
-**Note**: when video is used as input, it always requires the user to click on the image to start (this allows the camera to stabilize white balance and exposure). For video and image input, the processing starts right away without user intervection.
-This also implies that when the GUI is disabled, on all three input types, no user intervention is required.
-To stop processing the input of the camera (or any other input type), you can interrupt the process (`CTRL+C`).
+Changing **max_attempts** and **max_refine** you can balance precision/robustness against computational time to process each frame. Since the detection is really fast, you will probably be able to increase these values without loosing camera frames. 
 
-Furthermore, on tracking mode, you should either specify:
+In order to detect a circle, a threshold value separating black from white portion needs to be determined. Every time a circle is first detected, a threshold is attempted. If detection fails, a new threshold is used. Once a circle is detected, a better threshold is computed by taking the average between black and white portions of the circle. This implies that, for a given image, the threshold for a given circle can be improved iteratively until convergence. The variable **max_refine** controls how many steps to perform this iteration at a maximum.
 
-1. if axis file should be loaded (`--axis`) or not (`--no-axis`)
-1. output prefix name (`--output`)
+### Topics
+* subscribed topics:
+    * **/camera/image_rect_color** _[sensor_msgs/Image]_: calibrated camera images
+    * **/camera/camera_info** _[sensor_msgs/CameraInfo]_ : camera calibration (camera needs to be calibrated)
 
-Other possible parameters:
+* advertised topics:
+    * **~/image_out** _[sensor_msgs/Image]_: output image showing detected circles
+    * **~/visualization_marker** _[visualization_msgs/Marker]_: allows to see targets as markers in rviz
+    * **~/points** _[whycon/PointArray]_: the target's positions in image-space, as a list of 2D pixel coordinates
+    * **~/poses** _[geometry_msgs/PoseArray]_ : the target's poses in camera-space (before any transformation is applied)
+    * **~/trans_poses** _[geometry_msgs/PoseArray]_ : the target's poses in user-defined space, after applying the tranformation obtained during axis-setting (see corresponding [node](#set_axis)).
 
-1. GUI disable (`--no-gui`)
+## Services
 
-### Examples
+* advertised
+    * **~/reset** _[std_srvs/Empty]_: reset detection (reset any tracking information and re-detect all circles)
 
-#### Axis-setting
+## node: set_axis
 
-    ./localization-system --set-axis axis.xml --cam 0 --mat Calib_Results.m
+This node is used to obtain a transformation from camera-space to world-space. This allows to have an user-defined position in the real world as the coordinate frame from where target positions are obtained. 
 
-In this case, the first detected camera will be used as input. The GUI window will appear and will display the camera view. The axis will be set after the user clicks on the image. The computed axis and transformation will be saved in `axis.xml`.
+When the targets are known to be moving on a plane (for example, you are tracking a ground robot and you place the pattern on the robot, parallel to the floor), a 3D->2D transform can be computed. This not only guarantees that transformed coordinates will be placed on the corresponding plane, with respect to an user-defined coordinate system, but also greatly improves precision of the system.
 
-    ./localization-system --set-axis axis.xml --video 1.avi --xml calibration.xml
+When working in 3D space, a 3D->3D transform can be obtained.
 
-Here, the input is video file `1.avi`. Also, in this case, the XML-based camera calibration file is used.
+**NOTE**: 3D->3D transform was previously available and was removed during the introduction of 3D->2D transforms. This capability will be added soon.
 
-    ./localization-system --set-axis axis.xml --img img/%1d.png --xml calibration.xml
+For a tutorial on how to perform the axis-setting, see the [tutorials](Tutorial).
 
-This last example shows how to use an image sequence as input. Images inside the `img` directory named as `0.png` to `9.png` will be loaded. A single image can also be loaded by using a fixed name instead of a pattern (this is useful when you have a picture of the circles used for defining the axis).
+### Parameters
+* **outer_diameter**: diameter (in meters) of outer portion (black) of circle
+* **inner_diameter**: diameter (in meters) of inner portion (white) of circle
+* **axis**: filename (no extension) to be used for the file that will be written, containing the found transform
 
-#### Tracking
+### Topics
+* subscribed topics:
+    * **/camera/image_rect_color** _[sensor_msgs/Image]_: calibrated camera images
+    * **/camera/camera_info** _[sensor_msgs/CameraInfo]_ : camera calibration (camera needs to be calibrated)
 
-    ./localization-system --track 5 --no-axis --video 1.avi --xml calibration.xml --output out
+* advertised topics:
+    * **~/image_out** _[sensor_msgs/Image]_: output image showing the calibration circles used to define the axis.
 
-This shows the case of tracking mode where 5 targets are expected. Here, no axis definition is used, hence the output pose will be in camera-centered coordinates. The output information (pose per frame per target) will be saved as `out.log` and a video file will be saved as `out.avi`.
+## node: robot_pose_publisher 
 
-    ./localization-system --track 5 --axis axis.xml --video 1.avi --xml calibration.xml --output out --no-gui
+If you want to estimate the 6DoF pose of a robot with WhyCon, a single pattern is not sufficient, since the yaw angle cannot be recovered (due to the simmetry of the pattern). For full absolute 6DoF pose estimation, three circles placed in an "L"-shape can be used.
 
-In contrast to previous example, an axis file definition (`axis.xml`) is loaded and will be processed without opening any windows (since `--no-gui` is used).
-
-## Camera calibrator
-
-While it is possible to use the widely known MATLAB calibration toolbox to obtain intrinsic camera parameters, you can use the provided `camera_calibrator` executable to make things easier.
-
-This program will read live camera images while attempting to detect a standard chessboard pattern without user intervention. When the pattern is visible in the image it will be drawn. Whenever you choose to take a picture of the current chessboard pose, simply left-click the window image. The frame counter should increase. Repeat this process until enough images are taken (a minimum of three, which is generally enough is recommended). To end the process right-click the image. This will perform camera calibration and generate an output XML file containing camera parameters.
-
-If you run the executable without any parameters it will display the usage guide.
-
-### Example
-
-    ./camera_calibrator 640 480 13 13 30 30 0
-
-Here, the first camera camera is used (ID 0) and a resolution of 640x480 pixels is requested. The chessboard contains 13x13 squares along X and Y direction respectively. The sizes on X,Y of each square in mm is 30 in this case.
+**TODO**: this node is being written, it works assuming a 3D->2D transformation was used.
