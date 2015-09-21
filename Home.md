@@ -10,9 +10,9 @@ When constrained to planar, ground motions, the precision can improves up to ~0.
 
 For more in-depth description of the algorithm, please read the following publications:
 
->["A Practical Multirobot Localization System."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_JINT_whycon.pdf) by T. Krajník, M. Nitsche et al. in Journal of Intelligent and Robotic Systems (JINT), 2014. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_JINT_whycon.bib)].
->["External localization system for mobile robotics."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2013_icar_whycon.pdf) by T. Krajník, M. Nitsche et al. in Proc. of the International Conference on Advanced Robotics (ICAR), 2013. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2013_icar_whycon.bib)].
->["WhyCon: An Efficent, Marker-based Localization System."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_irososar_whycon.pdf) by M. Nitsche, T. Krajník et al. in IROS Workshop on Open Source Aerial Robotics, 2015. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_irososar_whycon.bib)].
+>["A Practical Multirobot Localization System."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_JINT_whycon.pdf) by T. Krajník, M. Nitsche et al. in Journal of Intelligent and Robotic Systems (JINT), 2014. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_JINT_whycon.bib)].<br/>
+>["External localization system for mobile robotics."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2013_icar_whycon.pdf) by T. Krajník, M. Nitsche et al. in Proc. of the International Conference on Advanced Robotics (ICAR), 2013. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2013_icar_whycon.bib)].<br/>
+>["WhyCon: An Efficent, Marker-based Localization System."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_irososar_whycon.pdf) by M. Nitsche, T. Krajník et al. in IROS Workshop on Open Source Aerial Robotics, 2015. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_irososar_whycon.bib)].<br/>
 
 ## Technical Details
 
