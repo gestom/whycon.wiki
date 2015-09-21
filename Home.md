@@ -3,11 +3,17 @@
 ## How does it work?
 
 The base of the localization system is an efficient circular marker (ring or roundel) detector.
-This efficiency allows for detection of hundred of markers above camera frame-rate.
-The black-and white markers can be easily printed. A single marker allows for obtaining 5DoF (3D position + 2 angles).
-When constrained to planar, ground motions, the precision can be further improved.
+The detector can identify and localize hundreds of markers above camera frame-rate.
+The black-and white markers are easy to print. A single marker allows for obtaining 5DoF (3D position + 2 angles).
+When localizing the markers in 3D with off-the-shelf USB cameras, the system achieves 1% relative localization error.
+When constrained to planar, ground motions, the precision can improves up to ~0.1%.
 
-For more in-depth description of the algorithm, please look at the following publications:
+For more in-depth description of the algorithm, please read the following publications:
+
+>1. T. Krajník, M. Nitsche et al.: ["A Practical Multirobot Localization System."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_JINT_whycon.pdf) Journal of Intelligent and Robotic Systems (JINT), 2014. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_JINT_whycon.bib)].
+>2. T. Krajník, M. Nitsche et al.: ["External localization system for mobile robotics."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2013_icar_whycon.pdf) International Conference on Advanced Robotics (ICAR), 2013. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2013_icar_whycon.bib)].
+>3. M. Nitsche, T. Krajník et al.: ["WhyCon: An Efficent, Marker-based Localization System."](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_irososar_whycon.pdf) IROS Workshop on Open Source Aerial Robotics, 2015. [[bibtex](http://raw.githubusercontent.com/wiki/gestom/WhyCon/papers/2015_irososar_whycon.bib)].
+
 
 > “A Practical Multirobot Localization System” , T. Krajník, M. Nitsche, J. Faigl, P. Vaněk, M. Saska, L. Přeučil, T. Duckett, and M. Mejail, ,” Journal of Intelligent & Robotic Systems, 2014.
 >
