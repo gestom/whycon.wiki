@@ -2,8 +2,10 @@
 
 ## How does it work?
 
-The base of the localization system is an efficient circular target (ring or roundel) detector. This efficiency allows for detection of hundred of targets above camera frame-rate. The targets can be easily printed on a B&W printer. A single target allows for obtaining 5DoF (3D position + 2 angles).
-When constrained on planar (ground) motions, the precision can be further improved.
+The base of the localization system is an efficient circular marker (ring or roundel) detector.
+This efficiency allows for detection of hundred of markers above camera frame-rate.
+The black-and white markers can be easily printed. A single marker allows for obtaining 5DoF (3D position + 2 angles).
+When constrained to planar, ground motions, the precision can be further improved.
 
 For more in-depth description of the algorithm, please look at the following publications:
 
