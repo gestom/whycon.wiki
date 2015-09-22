@@ -21,7 +21,18 @@ We can recommend the [libuvc_camera](http://wiki.ros.org/libuvc_camera) package.
 To make it work:
 
 1. Go to [libuvc](https://github.com/ktossell/libuvc/) page and follow the installation instructions there. 
-2. Go to [libuvc ROS Wiki](http://wiki.ros.org/libuvc_camera) and follow the instructions there **Note:** the *sudo -E rosrun libuvc_camera camera_node* did not work for us. To solve the permission problem, we first run the *rosrun libuvc_camera camera_node* and checked which */dev/bus/usb/...*, needs the write rights. Then we did *sudo chmod 777 /dev/bus/usb/...*
+2. Go to [libuvc ROS Wiki](http://wiki.ros.org/libuvc_camera) and follow the instructions there **Note:** the 
+
+	sudo -E rosrun libuvc_camera camera_node 
+
+did not work for us. To solve the permission problem, we first run the 
+
+	rosrun libuvc_camera camera_node
+
+and checked which */dev/bus/usb/...*, needs the write rights. Then we did 
+
+	sudo chmod 777 /dev/bus/usb/...
+
 3. When creating the launch file (step 4.2 of the *libuvc ROS Wiki* tutorial), try to set the highest resolution possible - higher resolution means higher WhyCon precision.
  
 ### Camera Calibration
@@ -38,9 +49,9 @@ The supplied roslaunch file already includes this line.
 ### Planar marker printing
 
 This is the easiest step - if you are not in University of Lincoln, whose ICT department is quite incompetent.
-In order to track the desired markers, it is necessary to use the supplied pattern. Inside the `patterns` directory, you will find .pdf (for easy printing) and .svg (for easy editing using Inkscape or similar) files.
+In order to track the desired markers, it is necessary to use the supplied pattern. You can find it inside the `patterns` directory, where it resides in .pdf (for easy printing) and .svg (for easy editing using Inkscape or similar) format.
 
-For this tutorial print the `circle.pdf` file, on a A4 sheet without scaling. 
+For this tutorial print the [circle.pdf](https://github.com/gestom/whycon/blob/master/patterns/circle.pdf) file, on a A4 sheet without scaling. 
 This pattern has inner and outer diameters corresponding to default parameters for WhyCon. 
 The actual marker starts within the thin outer line. While this outer white area is not for detection, it ensures that some white space will be surrounding the actual ring, which helps detection at shallow angles.
 It is posible to print the marker at any scale and even the outer and inner diameters can be modified if necessary. Simply measure these after printing and pass the corresponding parameters to the system.
