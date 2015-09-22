@@ -18,14 +18,9 @@ An example roslaunch is included with whycon, for easier use. Please tune this t
 
 There are several drivers for USB cameras in ROS. 
 We can recommend the [libuvc_camera](http://wiki.ros.org/libuvc_camera) package.
-To make it work:
-
-1. Go to [libuvc](https://github.com/ktossell/libuvc/) page and follow the installation instructions there. 
-2. Go to [libuvc ROS Wiki](http://wiki.ros.org/libuvc_camera) and follow the instructions there **Note:** the 
-
-	sudo -E rosrun libuvc_camera camera_node 
-
-did not work for us. To solve the permission problem, we first run the 
+To make it work, visit [libuvc](https://github.com/ktossell/libuvc/) page and follow the installation instructions there. 
+Then, go to [libuvc ROS Wiki](http://wiki.ros.org/libuvc_camera) and follow the instructions there.
+**Note:** that the **sudo -E rosrun libuvc_camera camera_node** did not work for us. To solve the permission problem, we first run the 
 
 	rosrun libuvc_camera camera_node
 
@@ -33,7 +28,7 @@ and checked which */dev/bus/usb/...*, needs the write rights. Then we did
 
 	sudo chmod 777 /dev/bus/usb/...
 
-3. When creating the launch file (step 4.2 of the *libuvc ROS Wiki* tutorial), try to set the highest resolution possible - higher resolution means higher WhyCon precision.
+When creating the launch file (step 4.2 of the *libuvc ROS Wiki* tutorial), try to set the highest resolution possible - higher resolution means higher WhyCon precision.
  
 ### Camera Calibration
 
@@ -58,26 +53,39 @@ It is posible to print the marker at any scale and even the outer and inner diam
 
 ### Check detection and tracking  
 
-To test the WhyCon ability to detect and track the marker, launch the whycon node:
+To test the WhyCon ability to detect and track the marker, launch the WhyCon node:
 
-    rosrun whycon whycon _targets:=1
+	rosrun whycon whycon _targets:=1
 
 You can see the detection results on the published image:
 
-   
- Also, you can use rviz to visualize all results. To track one target you should run:
-## Set the working axis (optional)
+	rosrun image_view image_view image:=/whycon/image_out
 
-The coordinates of the detected patterns, without any transformation, are computed with respect of the camera coordinate frame (X,Y,Z = width,height,depth). In some cases this is fine and therefore the user need not to worry about setting a particular reference frame. However, it may be necessary to define a particular point in space as the origin of a user defined frame. In this case, WhyCon can be used to perform an initial axis setting step. 
+and you can check the position estimate of the detected circle:
+
+	rostopic echo /whycon/poses 
+
+The aforementioned topic shows position and orientation of the circle in the camera coordinate system.
+Now, you can setup an arbitrary coordinate system using other circular markers.
+
+## Setting up an arbitrary coordinate system
+
+The coordinates of the detected patterns, without any transformation, are computed with respect of the camera coordinate frame (X,Y,Z = width,height,depth).
+In some cases this is fine and therefore the user need not to worry about setting a particular reference frame.
+However, it may be necessary to define a particular point in space as the origin of a user defined frame.
+In this case, WhyCon can be used to perform an initial step, which defines a coordinate system. 
 
 **Note**: currently this is only implemented for a planar working space (e.g. ground plane for ground robots). In this case, the associated coordinate transform translates camera-centered 3D coordinates into 2D coordinates on a user-defined frame. This also increases precision greatly, so it is recommended in this cases. 
 User-defined 3D frame setting will soon be added.
 
 ### 2D user-defined frame (plane)
 
-For this step, you will need four markers already printed. This markers need to be placed defining a rectangle on the floor (or on the plane you will be using). To define the axis, run the set_axis node which will start capturing frames:
+For this step, you will need four markers. 
+Place them in a plane, where you expect the other markers to move, i.e. if your robots have their markers on the top and they move on a planar ground, place the markers on some objects that have the same height as the robots rather then placing them on the ground.
+The markers should be positioned in a way that define a rectangle. 
+After positioning the four markers, run the *set_axis* node:
 
-    rosrun whycon set_axis
+    rosrun whycon set_axis _axis:=name
 
  Once you have the patterns set, initiate the detection by issuing the following service call:
 
