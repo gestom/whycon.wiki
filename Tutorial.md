@@ -1,19 +1,33 @@
-# Usage Tutorial
+##WhyCon Tutorial
 
-In order to use the WhyCon system there are four required steps:
+###Tutorial overview
 
-1. Calibrate your camera
-1. Print the planar target(s)
-1. Set the working coordinate frame or axis (optional)
-1. Perform tracking
+In order to use the WhyCon system, you need to make five steps:
+
+1. Make your camera work in ROS.
+2. Perform camera calibration.
+3. Print a planar marker.
+4. Check if you can detect the marker.
+5. Set-up your coordinate frame.
 
 This is a step-by-step tutorial, for a detailed reference of the supplied ROS nodes, please look at the [reference](Reference).
 
 An example roslaunch is included with whycon, for easier use. Please tune this to your needs.
 
-## Camera Calibration
+### Making USB camera to work in ROS
 
-The camera to be used needs to be calibrated. To do so, follow the corresponding [tutorial](http://wiki.ros.org/camera_calibration/Tutorials/MonocularCalibration) for monocular calibration under ROS, using the [camera_calibration](http://wiki.ros.org/camera_calibration) package.
+There are several drivers for USB cameras in ROS. 
+We can recommend the [libuvc_camera](http://wiki.ros.org/libuvc_camera) package.
+To make it work:
+
+1. Go to [libuvc](https://github.com/ktossell/libuvc/) page and follow the installation instructions there. 
+2. Go to [libuvc ROS Wiki](http://wiki.ros.org/libuvc_camera) and follow the instructions there **Note:** the *sudo -E rosrun libuvc_camera camera_node* did not work for us. To solve the permission problem, we first run the *rosrun libuvc_camera camera_node* and checked which */dev/bus/usb/...*, needs the write rights. Then we did *sudo chmod 777 /dev/bus/usb/...*
+3. When creating the launch file (step 4.2 of the *libuvc ROS Wiki* tutorial), try to set the highest resolution possible - higher resolution means higher WhyCon precision.
+ 
+### Camera Calibration
+
+The camera to be used needs to be calibrated, i.e. you need to establish its parameters that will allow to calculate the marker distance from its known diameter and image dimensions. 
+To do so, follow the corresponding [tutorial](http://wiki.ros.org/camera_calibration/Tutorials/MonocularCalibration) for monocular calibration under ROS, using the [camera_calibration](http://wiki.ros.org/camera_calibration) package.
 
 WhyCon needs to receive calibrated images from the image_proc module. You can run this on the command line with:
 
@@ -21,14 +35,26 @@ WhyCon needs to receive calibrated images from the image_proc module. You can ru
 
 The supplied roslaunch file already includes this line.
 
-## Planar target printing
+### Planar marker printing
 
-In order to track the desired targets, it is necessary to use the supplied pattern. Inside the `patterns` directory, you will find .pdf (for easy printing) and .svg (for easy editing using Inkscape or similar) files.
+This is the easiest step - if you are not in University of Lincoln, whose ICT department is quite incompetent.
+In order to track the desired markers, it is necessary to use the supplied pattern. Inside the `patterns` directory, you will find .pdf (for easy printing) and .svg (for easy editing using Inkscape or similar) files.
 
-For this tutorial print the `circle.pdf` file, on a A4 sheet without scaling. This pattern has inner and outer diameters corresponding to default parameters for whycon. The actual target starts within the thin outer line. While this outer white area is not for detection, it ensures that some white space will be surrounding the actual ring, which helps detection at shallow angles.
+For this tutorial print the `circle.pdf` file, on a A4 sheet without scaling. 
+This pattern has inner and outer diameters corresponding to default parameters for WhyCon. 
+The actual marker starts within the thin outer line. While this outer white area is not for detection, it ensures that some white space will be surrounding the actual ring, which helps detection at shallow angles.
+It is posible to print the marker at any scale and even the outer and inner diameters can be modified if necessary. Simply measure these after printing and pass the corresponding parameters to the system.
 
-It is posible to print the target at any scale and even the outer and inner diameters can be modified if necessary. Simply measure these after printing and pass the corresponding parameters to the system.
+### Check detection and tracking  
 
+To test the WhyCon ability to detect and track the marker, launch the whycon node:
+
+    rosrun whycon whycon _targets:=1
+
+You can see the detection results on the published image:
+
+   
+ Also, you can use rviz to visualize all results. To track one target you should run:
 ## Set the working axis (optional)
 
 The coordinates of the detected patterns, without any transformation, are computed with respect of the camera coordinate frame (X,Y,Z = width,height,depth). In some cases this is fine and therefore the user need not to worry about setting a particular reference frame. However, it may be necessary to define a particular point in space as the origin of a user defined frame. In this case, WhyCon can be used to perform an initial axis setting step. 
@@ -38,7 +64,7 @@ User-defined 3D frame setting will soon be added.
 
 ### 2D user-defined frame (plane)
 
-For this step, you will need four targets already printed. This targets need to be placed defining a rectangle on the floor (or on the plane you will be using). To define the axis, run the set_axis node which will start capturing frames:
+For this step, you will need four markers already printed. This markers need to be placed defining a rectangle on the floor (or on the plane you will be using). To define the axis, run the set_axis node which will start capturing frames:
 
     rosrun whycon set_axis
 
@@ -54,6 +80,4 @@ After performing this step, stop the node. The patterns used for this step can b
 
 ## Start tracking
 
-To initiate tracking, launch the whycon node and observe the detection results on the published image. Also, you can use rviz to visualize all results. To track one target you should run:
 
-    rosrun whycon whycon _targets:=1
