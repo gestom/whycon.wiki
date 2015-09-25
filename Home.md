@@ -3,8 +3,7 @@
 ## How does it work?
 
 The base of the localization system is an efficient circular marker (ring or roundel) detector.
-The detector can identify and localize hundreds of markers above camera frame-rate.
-The black-and white markers are easy to print. A single marker allows for obtaining 5DoF (3D position + 2 angles).
+The detector can identify and localize hundreds of easy-to-print markers above camera frame-rate.
 When localizing the markers in 3D with off-the-shelf USB cameras, the system achieves 1% relative localization error.
 When constrained to planar, ground motions, the precision can improves up to ~0.1%.
 
