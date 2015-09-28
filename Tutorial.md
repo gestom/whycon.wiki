@@ -43,7 +43,7 @@ The supplied roslaunch file already includes this line.
 
 ### Planar marker printing
 
-This is the easiest step - if you are not in University of Lincoln, whose ICT department is quite incompetent.
+This is the easiest step - if you are not at a uni with incompetent ICT department.
 In order to track the desired markers, it is necessary to use the supplied pattern. You can find it inside the `patterns` directory, where it resides in .pdf (for easy printing) and .svg (for easy editing using Inkscape or similar) format.
 
 For this tutorial print the [circle.pdf](https://github.com/gestom/whycon/blob/master/patterns/circle.pdf) file, on a A4 sheet without scaling. 
@@ -75,28 +75,25 @@ In some cases this is fine and therefore the user need not to worry about settin
 However, it may be necessary to define a particular point in space as the origin of a user defined frame.
 In this case, WhyCon can be used to perform an initial step, which defines a coordinate system. 
 
-**Note**: currently this is only implemented for a planar working space (e.g. ground plane for ground robots). In this case, the associated coordinate transform translates camera-centered 3D coordinates into 2D coordinates on a user-defined frame. This also increases precision greatly, so it is recommended in this cases. 
-User-defined 3D frame setting will soon be added.
-
-### 2D user-defined frame (plane)
-
-For this step, you will need four markers. 
-Place them in a plane, where you expect the other markers to move, i.e. if your robots have their markers on the top and they move on a planar ground, place the markers on some objects that have the same height as the robots rather then placing them on the ground.
-The markers should be positioned in a way that define a rectangle. 
+To define the coordinate system, you will need four markers. 
+If you expect that your robots will move on a plane, then place the markers in a plane, where you expect the other markers to move, i.e. if your robots have their markers on the top and they move on a planar ground, place the markers on some objects that have the same height as the robots rather then placing them on the ground.
+The system assumes that the robots' operational space is a rectangle and that the markers are placed at the rectangle's corners.
 After positioning the four markers, run the *set_axis* node:
 
     rosrun whycon set_axis _axis:=name
 
- Once you have the patterns set, initiate the detection by issuing the following service call:
+where *name* is a filename to store the coordinate system setup.
+Once you have the patterns set, initiate the detection by issuing the following service call:
 
     rosservice call /set_axis/set
 
-You can see the results on the image published by this node. After succesful detection, the computed transform will be saved to a file named "axis.yml" by default.
+You can see the results on the image published by this node. After succesful detection, the computed transform will be saved to a file default.
 
 After performing this step, stop the node. The patterns used for this step can be removed, otherwise they will be later tracked (which may not be desired). 
 
 **Important**: do not move the camera once axis are defined, the system assumes the camera is fixed in this case.
+To track one pattern in the coordinate system that you have defined, simply run 
 
-## Start tracking
+    rosrun whycon whycon _axis:=name _targets=1
 
-
+The transformed coordinates will be published at */whycon/trans_poses_2d* and */whycon/trans_poses_3d*.
